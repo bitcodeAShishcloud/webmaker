@@ -19,14 +19,15 @@ No build step for the HTML/JS. CSS has one small build step:
 
 | File | Size | Purpose |
 |------|------|---------|
-| index.html | 18.7 KB | Single-page site: hero, 4 service pillars, 3 packages + care plans, teardown proof, paid audit CTA, contact/audit form, footer |
+| index.html | Home: hero, 4 service pillars, 3 packages + care plans, teardown proof, paid audit CTA, contact/audit form, footer |
+| services.html, packages.html, case-studies.html, audit.html, about.html, contact.html, 404.html | Expanded 10-page site (ASH-16): shared header/footer/nav, per-page SEO, forms |
 | privacy.html | 6.1 KB | Privacy policy (DPDP Act 2023 + GDPR-aware), cookie/local storage disclosure |
 | terms.html | 5.3 KB | Terms of use: quotes, revisions, warranty, IP, liability, governing law |
 | styles.css | 16.0 KB | Source design system (CSS custom properties), mobile-first, breakpoints 700 / 860 / 960 px |
 | styles.min.css | 13.1 KB | Minified stylesheet served by the pages |
 | script.js | 8.3 KB | Nav toggle (ARIA), field-level form validation, form endpoint hook, WhatsApp button, cookie consent + consent-gated GA4 |
 | robots.txt | 70 B | Allow-all + sitemap pointer |
-| sitemap.xml | 604 B | 3 URLs with `lastmod` |
+| sitemap.xml | 9 indexable URLs with `lastmod` (404 excluded) |
 | assets/favicon.svg | 0.5 KB | Scalable favicon |
 | assets/img/apple-touch-icon.png | 23 KB | 180x180 touch icon |
 | assets/img/og-image.png | 118 KB | 1200x630 OpenGraph / Twitter card image |
@@ -77,9 +78,8 @@ Open `script.js` and fill the `CONFIG` object:
 | `formEndpoint` | `https://formspree.io/f/xxxx` | Posts the form as JSON; while empty the form opens a prefilled email draft |
 | `ga4Id` | `G-XXXXXXXXXX` | Loads GA4 only after cookie consent |
 
-The public domain is the placeholder `https://webmaker.bond` in
-`index.html`, `privacy.html`, `terms.html`, `robots.txt` and `sitemap.xml`.
-Replace it everywhere once the Board confirms the real domain.
+The site uses `https://webmaker.bond` and `sales@webmaker.bond` throughout;
+confirm both with the Board before public launch.
 
 ## Verification performed (this round)
 
@@ -100,7 +100,9 @@ Replace it everywhere once the Board confirms the real domain.
   `webmaker.bond` / `sales@webmaker.bond` (updated).
 - **Form backend provider** - the form is wired for a JSON endpoint but no provider is
   approved yet; without one it opens a prefilled email draft (QA-02).
-- **WhatsApp number** - the button is built but hidden until a number is configured.
+- **WhatsApp number** - configured (`918303511792` in `script.js`); the floating button is live on content pages.
+- **GA4** - `CONFIG.ga4Id` is still empty, pending the Board's measurement ID.
+- **Form backend** - `CONFIG.formEndpoint` is empty, so forms fall back to an email draft.
 - **GA4 property and Search Console** - need the real domain and account access (QA-11).
 - **Legal wording** - privacy policy and terms are drafted and need CA/Board review before
   launch (QA-03).

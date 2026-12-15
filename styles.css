@@ -73,6 +73,7 @@ p { margin: 0 0 1rem; }
 
 .muted { color: var(--muted); }
 .accent { color: var(--indigo); }
+a.accent { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- Buttons ---------- */
 .btn {
