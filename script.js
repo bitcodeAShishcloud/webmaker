@@ -7,13 +7,19 @@
   // LAUNCH CONFIG - fill these in at launch (see README "Launch checklist")
   // ---------------------------------------------------------------
   var CONFIG = {
-    contactEmail: 'hello@webmaker.bond',
+    contactEmail: 'sales@webmaker.bond',
     // WhatsApp number in international format, digits only, e.g. '919876543210'.
     // Leave empty to hide the WhatsApp button.
-    whatsappNumber: '',
+    whatsappNumber: '918303511792',
     // Form backend (e.g. Formspree / Resend / your own endpoint). Must accept JSON POST.
     // Leave empty to fall back to a prefilled email draft.
     formEndpoint: '',
+    // EmailJS (https://www.emailjs.com) - used when formEndpoint is empty.
+    // Dashboard se Service ID, Template ID aur Public Key copy karke yahan daalein.
+    // Template me variables: from_name, from_email, website, interest, message, consent
+    emailjsServiceId: '',
+    emailjsTemplateId: '',
+    emailjsPublicKey: '',
     // GA4 measurement ID, e.g. 'G-XXXXXXXXXX'. Loads only after cookie consent.
     ga4Id: ''
   };
@@ -56,6 +62,22 @@
     if (box) box.textContent = message || '';
   }
 
+  // Pages use different form shapes; read fields defensively.
+  function fieldValue(name) {
+    var el = form.elements[name];
+    return el && typeof el.value === 'string' ? el.value.trim() : '';
+  }
+
+  function fieldChecked(name) {
+    var el = form.elements[name];
+    return !el || !!el.checked;
+  }
+
+  function interestValue() {
+    var el = form.elements.interest;
+    return el ? el.value : 'General';
+  }
+
   function isHttpUrl(value) {
     try {
       var u = new URL(value);
@@ -67,11 +89,11 @@
 
   function validate() {
     var firstBad = null;
-    var name = form.elements.name.value.trim();
-    var email = form.elements.email.value.trim();
-    var website = form.elements.website.value.trim();
-    var message = form.elements.message.value.trim();
-    var consent = form.elements.consent.checked;
+    var name = fieldValue('name');
+    var email = fieldValue('email');
+    var website = fieldValue('website');
+    var message = fieldValue('message');
+    var consent = fieldChecked('consent');
 
     fieldError('name', name ? '' : 'Please enter your name.');
     if (!name) firstBad = firstBad || form.elements.name;
@@ -80,8 +102,12 @@
     fieldError('email', !email ? 'Please enter your email.' : (emailOk ? '' : 'That email address looks incomplete.'));
     if (!emailOk) firstBad = firstBad || form.elements.email;
 
-    fieldError('website', (!website || isHttpUrl(website)) ? '' : 'Use a full URL, for example https://yourstore.com.');
-    if (website && !isHttpUrl(website)) firstBad = firstBad || form.elements.website;
+    var websiteRequired = !!(form.elements.website && form.elements.website.required);
+    var websiteError = '';
+    if (website && !isHttpUrl(website)) websiteError = 'Use a full URL, for example https://yourstore.com.';
+    else if (!website && websiteRequired) websiteError = 'Please enter your store URL.';
+    fieldError('website', websiteError);
+    if (websiteError) firstBad = firstBad || form.elements.website;
 
     fieldError('message', message.length > 1200 ? 'Please keep the message under 1200 characters.' : '');
     if (message.length > 1200) firstBad = firstBad || form.elements.message;
@@ -94,14 +120,14 @@
   }
 
   function mailtoDraft() {
-    var subject = 'Website enquiry: ' + (form.elements.interest.value || 'General');
+    var subject = 'Website enquiry: ' + interestValue();
     var body = [
-      'Name: ' + form.elements.name.value.trim(),
-      'Email: ' + form.elements.email.value.trim(),
-      'Website: ' + (form.elements.website.value.trim() || '-'),
-      'Interested in: ' + form.elements.interest.value,
+      'Name: ' + fieldValue('name'),
+      'Email: ' + fieldValue('email'),
+      'Website: ' + (fieldValue('website') || '-'),
+      'Interested in: ' + interestValue(),
       '',
-      form.elements.message.value.trim()
+      fieldValue('message')
     ].join('\n');
     return 'mailto:' + CONFIG.contactEmail +
       '?subject=' + encodeURIComponent(subject) +
@@ -136,12 +162,12 @@
       }
 
       var payload = {
-        name: form.elements.name.value.trim(),
-        email: form.elements.email.value.trim(),
-        website: form.elements.website.value.trim(),
-        interest: form.elements.interest.value,
-        message: form.elements.message.value.trim(),
-        consent: form.elements.consent.checked
+        name: fieldValue('name'),
+        email: fieldValue('email'),
+        website: fieldValue('website'),
+        interest: interestValue(),
+        message: fieldValue('message'),
+        consent: fieldChecked('consent')
       };
 
       submit.disabled = true;

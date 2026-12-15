@@ -297,6 +297,91 @@ p { margin: 0 0 1rem; }
 .legal-meta { color: var(--muted); font-size: .85rem; }
 .legal-back { margin-top: 40px; }
 
+/* ---------- Interior pages (8-10 page expansion) ---------- */
+.page-hero {
+  padding: 56px 0 44px; border-bottom: 1px solid var(--line);
+  background: radial-gradient(900px 380px at 85% -20%, rgba(79,70,229,.10), transparent 65%);
+}
+.page-hero h1 { max-width: 22ch; }
+.page-hero .lead { max-width: 62ch; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .78rem; color: var(--muted); margin-bottom: 18px; }
+.breadcrumb a:hover { color: var(--indigo); }
+
+.section-tight { padding: 56px 0; }
+.grid-2, .grid-3 { display: grid; gap: 20px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 24px; }
+.card h3 { margin-bottom: 8px; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+.card-accent { border-color: var(--indigo); box-shadow: var(--shadow); }
+.card .case-label { margin-bottom: 10px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.chip {
+  display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; background: #eef2ff; color: var(--indigo);
+  border-radius: 999px; padding: 4px 10px;
+}
+
+.service-group { margin-bottom: 44px; }
+.service-group:last-child { margin-bottom: 0; }
+.service-group > h2 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); margin-bottom: 4px; }
+.service-group > p { color: var(--muted); font-size: .92rem; margin-bottom: 16px; }
+.service-list { border-top: 1px solid var(--line); }
+.service-row {
+  display: flex; gap: 16px; align-items: center; justify-content: space-between;
+  padding: 18px 6px; border-bottom: 1px solid var(--line); transition: background .15s ease;
+}
+.service-row:hover { background: var(--bg-alt); }
+.service-row h3 { font-family: var(--font-body); font-size: 1.02rem; margin: 0 0 4px; }
+.service-row p { margin: 0; color: var(--muted); font-size: .92rem; max-width: 68ch; }
+.service-row .row-link { flex: none; font-weight: 600; font-size: .9rem; color: var(--indigo); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.compare { width: 100%; min-width: 680px; border-collapse: collapse; font-size: .92rem; }
+.compare th, .compare td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.compare thead th { background: var(--bg-alt); font-family: var(--font-display); font-size: 1rem; }
+.compare tbody th { width: 150px; color: var(--muted); font-weight: 600; }
+.compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
+.compare .col-featured { background: #f5f3ff; }
+
+.faq { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { display: flex; justify-content: space-between; gap: 16px; align-items: center; cursor: pointer; list-style: none; font-weight: 600; padding: 16px 2px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--indigo); font-size: 1.35rem; line-height: 1; }
+.faq details[open] summary::after { content: "\2013"; }
+.faq details p { margin: 0 0 16px; color: var(--ink-soft); font-size: .95rem; max-width: 72ch; }
+
+.cta-band { background: var(--ink); color: #fff; padding: 56px 0; }
+.cta-band h2 { color: #fff; }
+.cta-band p { color: #cbd5e1; max-width: 60ch; }
+.cta-band .btn-ghost { border-color: rgba(255,255,255,.45); color: #fff; }
+.cta-band .btn-ghost:hover { background: rgba(255,255,255,.08); border-color: #fff; color: #fff; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+
+.note { font-size: .85rem; color: var(--muted); }
+.empty-state { border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px 24px; background: var(--bg-alt); color: var(--muted); }
+.not-found { padding: 96px 0; text-align: center; }
+.not-found .code { font-family: var(--font-display); font-weight: 800; font-size: clamp(4rem, 14vw, 8rem); line-height: 1; color: var(--indigo); margin: 0 0 8px; }
+.not-found .lead { margin-left: auto; margin-right: auto; }
+.form-aside { display: grid; gap: 24px; }
+.info-list { list-style: none; padding: 0; margin: 0; font-size: .95rem; }
+.info-list li { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.info-list li:last-child { border-bottom: 0; }
+.info-list strong { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.info-list a:hover { color: var(--indigo); }
+.step-list { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+.step-list li { counter-increment: step; position: relative; padding: 0 0 18px 44px; }
+.step-list li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px;
+  border-radius: 50%; background: #eef2ff; color: var(--indigo); font-weight: 700;
+  display: grid; place-items: center; font-size: .9rem;
+}
+.step-list strong { display: block; }
+.step-list span { color: var(--muted); font-size: .92rem; }
+.check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.check-list li { position: relative; padding-left: 26px; font-size: .95rem; }
+.check-list li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .nav-toggle { display: flex; }
@@ -337,4 +422,15 @@ p { margin: 0 0 1rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+}
+
+/* Interior page layout */
+@media (min-width: 700px) {
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 960px) {
+  .page-hero { padding: 80px 0 56px; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .form-aside { grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: start; }
 }

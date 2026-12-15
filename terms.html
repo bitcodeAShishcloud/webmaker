@@ -7,6 +7,12 @@
   <meta name="description" content="Terms of use for the Webmaker Digital Solutions website, enquiries and audit requests.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://webmaker.bond/terms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Terms of Use - Webmaker Digital Solutions">
+  <meta property="og:description" content="Terms of use for the Webmaker Digital Solutions website, enquiries and audit requests.">
+  <meta property="og:url" content="https://webmaker.bond/terms.html">
+  <meta property="og:site_name" content="Webmaker Digital Solutions">
+  <meta property="og:image" content="https://webmaker.bond/assets/img/og-image.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,14 +21,24 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark" aria-hidden="true">W</span>
         <span class="brand-name">Webmaker<span class="brand-sub">Digital Solutions</span></span>
         <span class="sr-only">home</span>
       </a>
-      <a class="btn btn-sm btn-ghost" href="index.html">← Home</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="services.html">Services</a>
+        <a href="packages.html">Packages</a>
+        <a href="case-studies.html">Case studies</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn btn-sm btn-primary" href="audit.html">Book an audit</a>
+      </nav>
     </div>
   </header>
 
@@ -67,7 +83,7 @@
       <p>These terms are governed by the laws of India. Courts at our registered place of business in India have jurisdiction, unless a signed agreement says otherwise.</p>
 
       <h2>12. Contact</h2>
-      <p>Questions about these terms: <a href="mailto:hello@webmaker.bond">hello@webmaker.bond</a>.</p>
+      <p>Questions about these terms: <a href="mailto:sales@webmaker.bond">sales@webmaker.bond</a>.</p>
 
       <p class="legal-back"><a href="index.html">← Back to home</a> · <a href="privacy.html">Privacy Policy</a></p>
     </div>
@@ -76,9 +92,9 @@
   <footer class="site-footer">
     <div class="container footer-legal">
       <p>© <span id="year"></span> Webmaker Digital Solutions. All rights reserved.</p>
-      <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html#contact">Contact</a></p>
+      <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></p>
     </div>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="script.js"></script>
 </body>
 </html>

@@ -72,12 +72,12 @@ Open `script.js` and fill the `CONFIG` object:
 
 | Key | Example | Effect |
 |-----|---------|--------|
-| `contactEmail` | `hello@webmaker.in` | Contact links and form email fallback |
+| `contactEmail` | `sales@webmaker.bond` | Contact links and form email fallback |
 | `whatsappNumber` | `919876543210` | Shows the floating WhatsApp button (hidden while empty) |
 | `formEndpoint` | `https://formspree.io/f/xxxx` | Posts the form as JSON; while empty the form opens a prefilled email draft |
 | `ga4Id` | `G-XXXXXXXXXX` | Loads GA4 only after cookie consent |
 
-The public domain is the placeholder `https://webmaker.example` in
+The public domain is the placeholder `https://webmaker.bond` in
 `index.html`, `privacy.html`, `terms.html`, `robots.txt` and `sitemap.xml`.
 Replace it everywhere once the Board confirms the real domain.
 
@@ -97,7 +97,7 @@ Replace it everywhere once the Board confirms the real domain.
 ## Known limitations / blockers (need Board input)
 
 - **Real domain and email** - the Board must confirm them; the site still uses
-  `webmaker.example` / `hello@webmaker.example` (QA-01).
+  `webmaker.bond` / `sales@webmaker.bond` (updated).
 - **Form backend provider** - the form is wired for a JSON endpoint but no provider is
   approved yet; without one it opens a prefilled email draft (QA-02).
 - **WhatsApp number** - the button is built but hidden until a number is configured.

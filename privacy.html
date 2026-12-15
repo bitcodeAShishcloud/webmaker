@@ -7,6 +7,12 @@
   <meta name="description" content="How Webmaker Digital Solutions collects, uses and protects personal data submitted through this website.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://webmaker.bond/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Privacy Policy - Webmaker Digital Solutions">
+  <meta property="og:description" content="How Webmaker Digital Solutions collects, uses and protects personal data submitted through this website.">
+  <meta property="og:url" content="https://webmaker.bond/privacy.html">
+  <meta property="og:site_name" content="Webmaker Digital Solutions">
+  <meta property="og:image" content="https://webmaker.bond/assets/img/og-image.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,14 +21,24 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark" aria-hidden="true">W</span>
         <span class="brand-name">Webmaker<span class="brand-sub">Digital Solutions</span></span>
         <span class="sr-only">home</span>
       </a>
-      <a class="btn btn-sm btn-ghost" href="index.html">← Home</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="services.html">Services</a>
+        <a href="packages.html">Packages</a>
+        <a href="case-studies.html">Case studies</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn btn-sm btn-primary" href="audit.html">Book an audit</a>
+      </nav>
     </div>
   </header>
 
@@ -34,7 +50,7 @@
       <p>Webmaker Digital Solutions ("Webmaker", "we", "us") respects your privacy. This policy explains what we collect through this website, why, and the choices you have. It applies to this website and to enquiries you send us through it.</p>
 
       <h2>1. Who we are</h2>
-      <p>Webmaker Digital Solutions is a digital agency based in India, working remotely. For privacy questions or requests, contact <a href="mailto:hello@webmaker.bond">hello@webmaker.bond</a>.</p>
+      <p>Webmaker Digital Solutions is a digital agency based in India, working remotely. For privacy questions or requests, contact <a href="mailto:sales@webmaker.bond">sales@webmaker.bond</a>.</p>
 
       <h2>2. What we collect</h2>
       <ul>
@@ -65,7 +81,7 @@
       <p>Enquiries are kept for up to 24 months after the last contact, unless we must keep them longer for a contract or legal obligation. Analytics data is kept according to the analytics provider's retention settings.</p>
 
       <h2>8. Your rights</h2>
-      <p>Subject to applicable law, you may ask to access, correct, delete, or receive a copy of your personal data, withdraw consent, or object to processing. Write to <a href="mailto:hello@webmaker.bond">hello@webmaker.bond</a> and we will respond within a reasonable time, normally 30 days. If you are not satisfied, you may complain to your local data protection authority (in India, the Data Protection Board).</p>
+      <p>Subject to applicable law, you may ask to access, correct, delete, or receive a copy of your personal data, withdraw consent, or object to processing. Write to <a href="mailto:sales@webmaker.bond">sales@webmaker.bond</a> and we will respond within a reasonable time, normally 30 days. If you are not satisfied, you may complain to your local data protection authority (in India, the Data Protection Board).</p>
 
       <h2>9. Security</h2>
       <p>We use HTTPS at launch, restricted access to enquiry data, and reputable providers. No method of transmission over the internet is completely secure, so we cannot guarantee absolute security.</p>
@@ -83,9 +99,9 @@
   <footer class="site-footer">
     <div class="container footer-legal">
       <p>© <span id="year"></span> Webmaker Digital Solutions. All rights reserved.</p>
-      <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html#contact">Contact</a></p>
+      <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a></p>
     </div>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="script.js"></script>
 </body>
 </html>
