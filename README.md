@@ -46,7 +46,7 @@ no third-party requests.
   Growth states the monthly retainer (3-month minimum); Scale lists the dedicated owner,
   quarterly roadmap and QBR. Revision limits: 2 design, 2 build, 1 content round.
 - Care plans (monthly hosting, maintenance, backups, monitoring, small content changes).
-- Paid D2C Store & Growth Audit (fixed price: INR 15,000 standard, INR 25,000 full; 5-day
+- Paid D2C Store & Growth Audit (fixed price: INR 10,000; 5-day
   turnaround; deliverable list; 50% credited against a build signed within 30 days).
 - Two clearly labelled *independent UX teardown* case studies - no false client claims;
   metrics marked [UNVERIFIED] until real teardowns are published.
