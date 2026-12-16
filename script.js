@@ -121,14 +121,25 @@
 
   function mailtoDraft() {
     var subject = 'Website enquiry: ' + interestValue();
-    var body = [
+    var lines = [
       'Name: ' + fieldValue('name'),
       'Email: ' + fieldValue('email'),
       'Website: ' + (fieldValue('website') || '-'),
-      'Interested in: ' + interestValue(),
-      '',
-      fieldValue('message')
-    ].join('\n');
+      'Interested in: ' + interestValue()
+    ];
+    // Optional fields are included only when the visitor filled them.
+    [
+      ['Phone', 'phone'],
+      ['Company', 'company'],
+      ['Budget', 'budget'],
+      ['Monthly ad spend', 'ad_spend'],
+      ['WhatsApp', 'whatsapp']
+    ].forEach(function (pair) {
+      var value = fieldValue(pair[1]);
+      if (value) lines.push(pair[0] + ': ' + value);
+    });
+    lines.push('', fieldValue('message'));
+    var body = lines.join('\n');
     return 'mailto:' + CONFIG.contactEmail +
       '?subject=' + encodeURIComponent(subject) +
       '&body=' + encodeURIComponent(body);
@@ -169,6 +180,11 @@
         message: fieldValue('message'),
         consent: fieldChecked('consent')
       };
+      // Keep every optional field the forms collect (contact, audit).
+      ['phone', 'company', 'budget', 'ad_spend', 'whatsapp'].forEach(function (f) {
+        var value = fieldValue(f);
+        if (value) payload[f] = value;
+      });
 
       submit.disabled = true;
       note.textContent = 'Sending...';
