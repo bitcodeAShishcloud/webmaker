@@ -101,6 +101,8 @@ a.accent { text-decoration: underline; text-underline-offset: 2px; }
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
   background: linear-gradient(135deg, var(--indigo), var(--accent)); color: #fff; font-weight: 800;
 }
+.brand-mark-logo { background: none; width: auto; height: 32px; border-radius: 0; }
+.brand-mark-logo img { height: 30px; width: auto; display: block; }
 .brand-name { display: flex; flex-direction: column; line-height: 1.1; font-size: 1.05rem; }
 .brand-sub { font-size: .68rem; font-weight: 500; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
 
