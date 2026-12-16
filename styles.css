@@ -264,6 +264,8 @@ a.accent { text-decoration: underline; text-underline-offset: 2px; }
 }
 .whatsapp-btn[hidden] { display: none; }
 .whatsapp-btn:hover { filter: brightness(.96); }
+/* While the consent banner is open it occupies the same bottom corner. */
+.consent-open .whatsapp-btn { display: none; }
 
 /* ---------- Cookie consent ---------- */
 .consent-banner {

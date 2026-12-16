@@ -245,14 +245,18 @@
   var consent = readConsent();
   if (banner && !consent) {
     banner.hidden = false;
+    // Keep the floating WhatsApp pill from overlapping the consent banner on narrow screens.
+    document.body.classList.add('consent-open');
     document.getElementById('consent-accept').addEventListener('click', function () {
       saveConsent('analytics');
       banner.hidden = true;
+      document.body.classList.remove('consent-open');
       loadAnalytics();
     });
     document.getElementById('consent-decline').addEventListener('click', function () {
       saveConsent('essential');
       banner.hidden = true;
+      document.body.classList.remove('consent-open');
     });
   } else if (consent === 'analytics') {
     loadAnalytics();
