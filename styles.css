@@ -339,6 +339,9 @@ a.accent { text-decoration: underline; text-underline-offset: 2px; }
 .service-row .row-link { flex: none; font-weight: 600; font-size: .9rem; color: var(--indigo); }
 
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.table-wrap:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.table-hint { display: none; margin: 0 0 10px; font-size: .88rem; color: var(--muted); }
+@media (max-width: 699px) { .table-hint { display: block; } .table-wrap { -webkit-overflow-scrolling: touch; } }
 .compare { width: 100%; min-width: 680px; border-collapse: collapse; font-size: .92rem; }
 .compare th, .compare td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .compare thead th { background: var(--bg-alt); font-family: var(--font-display); font-size: 1rem; }
