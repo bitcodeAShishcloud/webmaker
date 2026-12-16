@@ -159,7 +159,7 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 a.accent { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-metal); }
 a.accent:hover { color: var(--champagne-bright); }
 
-/* Editorial serif accent: one line per page, never a heading face. */
+/* Editorial serif accent: one line per page, used as an inline accent inside headings only. */
 .accent-serif {
   font-family: var(--font-serif); font-style: italic; font-weight: 400;
   letter-spacing: 0; color: var(--champagne-soft);
@@ -285,7 +285,7 @@ a.accent:hover { color: var(--champagne-bright); }
   background: var(--line-metal); transform: rotate(-18deg);
 }
 .panel-num {
-  font-family: var(--font-serif); font-style: italic; font-size: 3.5rem;
+  font-family: var(--font-display); font-style: normal; font-weight: 500; letter-spacing: -.02em; font-size: 3.5rem;
   color: var(--champagne-soft); line-height: 1; position: relative; z-index: 1;
 }
 .panel-index {
