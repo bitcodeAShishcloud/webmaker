@@ -11,18 +11,28 @@
     // WhatsApp number in international format, digits only, e.g. '919876543210'.
     // Leave empty to hide the WhatsApp button.
     whatsappNumber: '918303511792',
-    // Form backend (e.g. Formspree / Resend / your own endpoint). Must accept JSON POST.
-    // Leave empty to fall back to a prefilled email draft.
-    formEndpoint: '',
-    // EmailJS (https://www.emailjs.com) - used when formEndpoint is empty.
-    // Dashboard se Service ID, Template ID aur Public Key copy karke yahan daalein.
-    // Template me variables: from_name, from_email, website, interest, message, consent
-    emailjsServiceId: '',
-    emailjsTemplateId: '',
-    emailjsPublicKey: '',
-    // GA4 measurement ID, e.g. 'G-XXXXXXXXXX'. Loads only after cookie consent.
+    // Lead form backend, in priority order:
+    // 1. formEndpoint - any JSON POST endpoint (Formspree, Resend, your own API).
+    // 2. EmailJS - used when formEndpoint is empty and all three keys below are set.
+    // 3. Neither - the form opens a prefilled email draft instead.
+    formEndpoint: '', // e.g. 'https://formspree.io/f/xxxxxxx'
+    // EmailJS (https://www.emailjs.com) - no SDK needed, see README for setup.
+    // Template variables sent: from_name, from_email, website, interest, message, consent,
+    // plus phone, company, budget, ad_spend, whatsapp when the visitor fills them.
+    emailjsServiceId: '', // Email Services > Service ID
+    emailjsTemplateId: '', // Email Templates > Template ID
+    emailjsPublicKey: '', // Account > General > Public Key
+    // GA4 measurement ID, e.g. 'G-XXXXXXXXXX'. Analytics loads only after cookie consent.
     ga4Id: ''
   };
+
+  // ---------------------------------------------------------------
+  // Analytics events - silently dropped until GA4 is loaded (consent).
+  // ---------------------------------------------------------------
+  function track(eventName, params) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', eventName, params || {});
+  }
 
   // Mobile nav toggle
   var toggle = document.getElementById('nav-toggle');
@@ -47,6 +57,22 @@
       encodeURIComponent('Hi Webmaker, I would like to talk about my website.');
     waBtn.hidden = false;
   }
+
+  // Outbound intent events: WhatsApp and audit CTA clicks on any page.
+  document.addEventListener('click', function (e) {
+    var link = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    if (href.indexOf('wa.me') > -1) {
+      track('whatsapp_click', { link_url: href, page_path: window.location.pathname });
+    } else if (/(^|\/)audit\.html(?:$|[?#])/.test(href)) {
+      track('audit_cta', {
+        link_url: href,
+        link_text: (link.textContent || '').trim().slice(0, 80),
+        page_path: window.location.pathname
+      });
+    }
+  });
 
   // ---------------------------------------------------------------
   // Contact form: field-level validation, keeps input on error.
@@ -154,6 +180,48 @@
     note.appendChild(document.createTextNode(' (or write to ' + CONFIG.contactEmail + ').'));
   }
 
+  function emailjsReady() {
+    return !!(CONFIG.emailjsServiceId && CONFIG.emailjsTemplateId && CONFIG.emailjsPublicKey);
+  }
+
+  function checkResponse(res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res;
+  }
+
+  function sendFormspree(payload) {
+    return fetch(CONFIG.formEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(checkResponse);
+  }
+
+  function sendEmailjs(payload) {
+    // EmailJS REST API - no SDK needed. Template variables are documented in the README.
+    var templateParams = {
+      from_name: payload.name,
+      from_email: payload.email,
+      website: payload.website || '-',
+      interest: payload.interest,
+      message: payload.message,
+      consent: payload.consent ? 'yes' : 'no'
+    };
+    ['phone', 'company', 'budget', 'ad_spend', 'whatsapp'].forEach(function (f) {
+      if (payload[f]) templateParams[f] = payload[f];
+    });
+    return fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: CONFIG.emailjsServiceId,
+        template_id: CONFIG.emailjsTemplateId,
+        user_id: CONFIG.emailjsPublicKey,
+        template_params: templateParams
+      })
+    }).then(checkResponse);
+  }
+
   if (form && note) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -167,7 +235,8 @@
         return;
       }
 
-      if (!CONFIG.formEndpoint) {
+      var backend = CONFIG.formEndpoint ? 'formspree' : (emailjsReady() ? 'emailjs' : '');
+      if (!backend) {
         showFallback('Your request is ready, but the form backend is not connected yet.');
         return;
       }
@@ -189,13 +258,15 @@
       submit.disabled = true;
       note.textContent = 'Sending...';
 
-      fetch(CONFIG.formEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+      var request = backend === 'formspree' ? sendFormspree(payload) : sendEmailjs(payload);
+      request.then(function () {
         note.textContent = 'Thanks, ' + payload.name + '! Your request is in - we reply within one business day.';
+        track('form_submit', {
+          form_id: form.id || 'contact-form',
+          form_name: document.title,
+          send_method: backend,
+          interest: payload.interest
+        });
         form.reset();
         ['name', 'email', 'website', 'message', 'consent'].forEach(function (f) { fieldError(f, ''); });
       }).catch(function () {
@@ -238,7 +309,11 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', CONFIG.ga4Id, { anonymize_ip: true });
+    window.gtag('config', CONFIG.ga4Id, {
+      anonymize_ip: true,
+      // Append ?ga_debug=1 to a page URL to send events to GA4 DebugView.
+      debug_mode: /[?&]ga_debug=1(?:&|$)/.test(window.location.search)
+    });
   }
 
   var banner = document.getElementById('consent-banner');

@@ -25,7 +25,7 @@ No build step for the HTML/JS. CSS has one small build step:
 | terms.html | 5.3 KB | Terms of use: quotes, revisions, warranty, IP, liability, governing law |
 | styles.css | 16.0 KB | Source design system (CSS custom properties), mobile-first, breakpoints 700 / 860 / 960 px |
 | styles.min.css | 13.1 KB | Minified stylesheet served by the pages |
-| script.js | 8.3 KB | Nav toggle (ARIA), field-level form validation, form endpoint hook, WhatsApp button, cookie consent + consent-gated GA4 |
+| script.js | 12.6 KB | Nav toggle (ARIA), field-level form validation, Formspree/EmailJS sending, WhatsApp button, cookie consent + consent-gated GA4 with form_submit / whatsapp_click / audit_cta events |
 | robots.txt | 70 B | Allow-all + sitemap pointer |
 | sitemap.xml | 9 indexable URLs with `lastmod` (404 excluded) |
 | assets/favicon.svg | 0.5 KB | Scalable favicon |
@@ -34,6 +34,7 @@ No build step for the HTML/JS. CSS has one small build step:
 | assets/fonts/inter-var.woff2 | 38 KB | Self-hosted Inter (latin subset, variable) |
 | assets/fonts/outfit-var.woff2 | 25 KB | Self-hosted Outfit (latin subset, variable) |
 | scripts/build-css.py | - | Minifies styles.css |
+| scripts/dummy-form-endpoint.py | 1.8 KB | Local JSON endpoint for testing the lead forms (prints submissions) |
 
 Shipped page weight (HTML + CSS + JS + fonts): roughly 105 KB uncompressed, one page,
 no third-party requests.
@@ -69,19 +70,102 @@ no third-party requests.
 
 ## Launch configuration (single place)
 
-Open `script.js` and fill the `CONFIG` object:
+Everything is configured in the `CONFIG` object at the top of `script.js`.
+No IDs are committed to the repo - the Board supplies the real values at launch.
 
 | Key | Example | Effect |
 |-----|---------|--------|
 | `contactEmail` | `sales@webmaker.bond` | Contact links and form email fallback |
 | `whatsappNumber` | `919876543210` | Shows the floating WhatsApp button (hidden while empty) |
-| `formEndpoint` | `https://formspree.io/f/xxxx` | Posts the form as JSON; while empty the form opens a prefilled email draft |
+| `formEndpoint` | `https://formspree.io/f/xxxx` | Posts the form as JSON; takes priority over EmailJS |
+| `emailjsServiceId` / `emailjsTemplateId` / `emailjsPublicKey` | see below | Sends the form through EmailJS when `formEndpoint` is empty |
 | `ga4Id` | `G-XXXXXXXXXX` | Loads GA4 only after cookie consent |
+
+Form backend priority: `formEndpoint` (Formspree or any JSON endpoint) -> EmailJS
+(if all three keys are set) -> prefilled email draft.
+
+### Option A - Formspree
+
+1. Create an account at https://formspree.io and click **New form**; name it
+   "Webmaker website".
+2. Open the form's **Integration** tab and copy the endpoint
+   (`https://formspree.io/f/xxxxxxxx`).
+3. In Formspree, set the destination email to `sales@webmaker.bond` and confirm
+   the verification email.
+4. Paste the endpoint into `CONFIG.formEndpoint`.
+5. Optional hardening in the Formspree dashboard: restrict to the
+   `webmaker.bond` domain and enable spam filtering.
+
+### Option B - EmailJS
+
+1. Create an account at https://www.emailjs.com.
+2. **Email Services -> Add New Service**: connect the mailbox (Gmail/Outlook or
+   SMTP for `sales@webmaker.bond`); copy the **Service ID** into
+   `CONFIG.emailjsServiceId`.
+3. **Email Templates -> New template** with these variables:
+   `from_name`, `from_email`, `website`, `interest`, `message`, `consent`,
+   and optionally `phone`, `company`, `budget`, `ad_spend`, `whatsapp`.
+   Set the "To email" to `sales@webmaker.bond`; copy the **Template ID** into
+   `CONFIG.emailjsTemplateId`.
+4. **Account -> General**: copy the **Public Key** into
+   `CONFIG.emailjsPublicKey`.
+5. Leave `CONFIG.formEndpoint` empty (EmailJS is the fallback backend).
+6. If the dashboard has an allowed-origins setting, add `https://webmaker.bond`.
+
+The site calls the EmailJS REST API directly (`/api/v1.0/email/send`), so no SDK
+or build step is needed.
+
+### Testing locally with a dummy endpoint
+
+`scripts/dummy-form-endpoint.py` is a throwaway JSON endpoint that prints every
+submission and answers `200 {"ok": true}`:
+
+    cd /data/workspace/webmaker-site
+    python3 -m http.server 8792 --bind 127.0.0.1          # terminal 1: the site
+    python3 scripts/dummy-form-endpoint.py 8793           # terminal 2: dummy backend
+
+Temporarily set `formEndpoint: 'http://127.0.0.1:8793/form'` in `script.js`, open
+http://127.0.0.1:8792/contact.html, submit the form, and confirm the terminal 2
+output shows the same fields. Revert `formEndpoint` to `''` afterwards. The same
+works for `audit.html`.
+
+### GA4
+
+1. In https://analytics.google.com: **Admin -> Data streams -> Web**, add (or
+   open) the stream for `webmaker.bond`.
+2. Copy the **Measurement ID** (`G-XXXXXXXXXX`) into `CONFIG.ga4Id`.
+3. Nothing loads before consent: the gtag snippet is injected only after the
+   visitor accepts the cookie banner (local storage key `wm-consent-v1`).
+4. Add `?ga_debug=1` to any page URL to send events to GA4 DebugView.
+
+Events sent (only when GA4 is active):
+
+| Event | Fires when | Parameters |
+|-------|------------|------------|
+| `form_submit` | The form was accepted by the backend | `form_id`, `form_name`, `send_method` (`formspree`/`emailjs`), `interest` |
+| `whatsapp_click` | Any `wa.me` link was clicked | `link_url`, `page_path` |
+| `audit_cta` | Any link to `audit.html` was clicked | `link_url`, `link_text`, `page_path` |
+
+Mark `form_submit` as a conversion in GA4 (**Admin -> Events**) if lead volume
+should be tracked as a key event. Custom parameters appear in reports only after
+they are registered under **Admin -> Custom definitions**.
 
 The site uses `https://webmaker.bond` and `sales@webmaker.bond` throughout;
 confirm both with the Board before public launch.
 
 ## Verification performed (this round)
+
+- ASH-41 lead capture, headless Chromium harness on a scratch copy with dummy IDs
+  (no real Formspree/EmailJS/GA4 account touched), 25/25 checks:
+  no GA request before consent and the gtag snippet injected only after consent;
+  form submitted to a dummy JSON endpoint with all fields preserved;
+  EmailJS REST payload carries service/template/public key and mapped template
+  variables; `form_submit` (with `send_method` and `interest`), `whatsapp_click`
+  and `audit_cta` events land in `dataLayer`; no page errors.
+- `node --check script.js`: 0 syntax errors.
+- `scripts/dummy-form-endpoint.py`: responds 200 with CORS headers to a real POST.
+
+## Earlier verification
 
 - `html-validate` on index, privacy and terms: 0 errors.
 - `linkinator --recurse --check-fragments` against the local server: 0 broken links
@@ -98,11 +182,12 @@ confirm both with the Board before public launch.
 
 - **Real domain and email** - the Board must confirm them; the site still uses
   `webmaker.bond` / `sales@webmaker.bond` (updated).
-- **Form backend provider** - the form is wired for a JSON endpoint but no provider is
-  approved yet; without one it opens a prefilled email draft (QA-02).
+- **Lead form backend** - Formspree/EmailJS support is wired and documented, but
+  `CONFIG.formEndpoint` and the EmailJS keys are empty; the Board provides the real
+  endpoint or keys. Until then the form opens a prefilled email draft (QA-02).
 - **WhatsApp number** - configured (`918303511792` in `script.js`); the floating button is live on content pages.
-- **GA4** - `CONFIG.ga4Id` is still empty, pending the Board's measurement ID.
-- **Form backend** - `CONFIG.formEndpoint` is empty, so forms fall back to an email draft.
+- **GA4** - `CONFIG.ga4Id` is empty, pending the Board's measurement ID; events
+  (`form_submit`, `whatsapp_click`, `audit_cta`) are wired and fire once it is set.
 - **GA4 property and Search Console** - need the real domain and account access (QA-11).
 - **Legal wording** - privacy policy and terms are drafted and need CA/Board review before
   launch (QA-03).
