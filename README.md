@@ -97,7 +97,7 @@ dashboard, where nobody could review or restore them).
   SHA-256 hash of the one identical inline snippet per page
   (`document.documentElement.classList.remove('no-js');`). JSON-LD blocks are data,
   not executable scripts, and are not subject to `script-src`.
-  `connect-src` allows Formspree, EmailJS and GA4 once they are configured.
+  `connect-src` allows the same-origin `/api/contact` function, Formspree, EmailJS and GA4 once they are configured.
   There is no `'unsafe-inline'`: the 14 former inline `style` attributes were
   replaced with utility classes in `styles.css`.
 - **Access-Control-Allow-Origin:** Vercel's static default is `*`; `vercel.json`
@@ -128,14 +128,36 @@ No IDs are committed to the repo - the Board supplies the real values at launch.
 |-----|---------|--------|
 | `contactEmail` | `sales@webmaker.bond` | Contact links and form email fallback |
 | `whatsappNumber` | `919876543210` | Shows the floating WhatsApp button (hidden while empty) |
-| `formEndpoint` | `https://formspree.io/f/xxxx` | Posts the form as JSON; takes priority over EmailJS |
+| `formEndpoint` | `/api/contact` | Posts the form as JSON to the SMTP function (default); takes priority over EmailJS |
 | `emailjsServiceId` / `emailjsTemplateId` / `emailjsPublicKey` | see below | Sends the form through EmailJS when `formEndpoint` is empty |
 | `ga4Id` | `G-XXXXXXXXXX` | Loads GA4 only after cookie consent |
 
-Form backend priority: `formEndpoint` (Formspree or any JSON endpoint) -> EmailJS
-(if all three keys are set) -> prefilled email draft.
+Form backend priority: `formEndpoint` (the SMTP function, Formspree or any JSON
+endpoint) -> EmailJS (if all three keys are set) -> prefilled email draft.
 
-### Option A - Formspree
+### Option A - SMTP endpoint (default, api/contact.js)
+
+The Vercel function `api/contact.js` validates the form, drops honeypot and
+rate-limited submissions, and sends the lead to the company mailbox over SMTP.
+Set these in **Vercel -> Project -> Settings -> Environment Variables** (never in
+the repo):
+
+| Variable | Required | Example | Notes |
+|----------|----------|---------|-------|
+| `SMTP_HOST` | yes | `smtp.zoho.in` | Mailbox provider's SMTP host |
+| `SMTP_PORT` | no | `465` | Default 587; 465 means implicit TLS |
+| `SMTP_USER` | yes | `sales@webmaker.bond` | Mailbox login |
+| `SMTP_PASS` | yes | - | App password; store as a Vercel Secret |
+| `SMTP_SECURE` | no | `true` | Defaults to true on port 465 |
+| `CONTACT_TO` | no | `sales@webmaker.bond` | Where leads are delivered |
+| `CONTACT_FROM` | no | `sales@webmaker.bond` | Envelope From; defaults to `SMTP_USER` |
+
+`CONFIG.formEndpoint` stays `/api/contact`. If the function is not configured
+(or SMTP fails) the form falls back to a prefilled email draft plus the WhatsApp
+button, so no lead is lost. `npm run test:contact` runs the function against an
+in-process SMTP server - no credentials or network needed.
+
+### Option B - Formspree (alternative)
 
 1. Create an account at https://formspree.io and click **New form**; name it
    "Webmaker website".
@@ -143,13 +165,14 @@ Form backend priority: `formEndpoint` (Formspree or any JSON endpoint) -> EmailJ
    (`https://formspree.io/f/xxxxxxxx`).
 3. In Formspree, set the destination email to `sales@webmaker.bond` and confirm
    the verification email.
-4. Paste the endpoint into `CONFIG.formEndpoint`.
+4. Paste the endpoint into `CONFIG.formEndpoint` (this replaces the default
+   `/api/contact` SMTP function).
 5. Optional hardening in the Formspree dashboard: restrict to the
    `webmaker.bond` domain, enable spam filtering, and set the destination
    email to `sales@webmaker.bond`. Formspree also drops submissions whose
    `_gotcha` honeypot field is filled.
 
-### Option B - EmailJS
+### Option C - EmailJS (alternative)
 
 1. Create an account at https://www.emailjs.com.
 2. **Email Services -> Add New Service**: connect the mailbox (Gmail/Outlook or
@@ -162,16 +185,22 @@ Form backend priority: `formEndpoint` (Formspree or any JSON endpoint) -> EmailJ
    `CONFIG.emailjsTemplateId`.
 4. **Account -> General**: copy the **Public Key** into
    `CONFIG.emailjsPublicKey`.
-5. Leave `CONFIG.formEndpoint` empty (EmailJS is the fallback backend).
+5. Set `CONFIG.formEndpoint` to `''` (EmailJS is then the fallback backend).
 6. If the dashboard has an allowed-origins setting, add `https://webmaker.bond`.
 
 The site calls the EmailJS REST API directly (`/api/v1.0/email/send`), so no SDK
 or build step is needed.
 
-### Testing locally with a dummy endpoint
+### Testing locally
 
-`scripts/dummy-form-endpoint.py` is a throwaway JSON endpoint that prints every
-submission and answers `200 {"ok": true}`:
+The SMTP function has an automated test (real SMTP conversation against an
+in-process server, no credentials, no network):
+
+    npm install
+    npm run test:contact
+
+For the form UI itself, `scripts/dummy-form-endpoint.py` is a throwaway JSON
+endpoint that prints every submission and answers `200 {"ok": true}`:
 
     cd /data/workspace/webmaker-site
     python3 -m http.server 8792 --bind 127.0.0.1          # terminal 1: the site
@@ -179,23 +208,30 @@ submission and answers `200 {"ok": true}`:
 
 Temporarily set `formEndpoint: 'http://127.0.0.1:8793/form'` in `script.js`, open
 http://127.0.0.1:8792/contact.html, submit the form, and confirm the terminal 2
-output shows the same fields. Revert `formEndpoint` to `''` afterwards. The same
-works for `audit.html`.
+output shows the same fields. Revert `formEndpoint` to `/api/contact` afterwards.
+The same works for `audit.html`.
 
-### GA4
+### GA4 and Search Console
+
+Gate: `CONFIG.ga4Id` stays empty until the privacy policy and terms are approved
+by the Board and the Board's Google account supplies the real measurement ID. No
+analytics script is loaded before that, and none loads before the visitor accepts
+the cookie banner.
 
 1. In https://analytics.google.com: **Admin -> Data streams -> Web**, add (or
    open) the stream for `webmaker.bond`.
 2. Copy the **Measurement ID** (`G-XXXXXXXXXX`) into `CONFIG.ga4Id`.
-3. Nothing loads before consent: the gtag snippet is injected only after the
+3. Verify the domain in Google Search Console (DNS TXT or the HTML meta tag from
+   the Board's Google account), then submit `sitemap.xml`.
+4. Nothing loads before consent: the gtag snippet is injected only after the
    visitor accepts the cookie banner (local storage key `wm-consent-v1`).
-4. Add `?ga_debug=1` to any page URL to send events to GA4 DebugView.
+5. Add `?ga_debug=1` to any page URL to send events to GA4 DebugView.
 
 Events sent (only when GA4 is active):
 
 | Event | Fires when | Parameters |
 |-------|------------|------------|
-| `form_submit` | The form was accepted by the backend | `form_id`, `form_name`, `send_method` (`formspree`/`emailjs`), `interest` |
+| `form_submit` | The form was accepted by the backend | `form_id`, `form_name`, `send_method` (`endpoint`/`emailjs`), `interest` |
 | `whatsapp_click` | Any `wa.me` link was clicked | `link_url`, `page_path` |
 | `audit_cta` | Any link to `audit.html` was clicked | `link_url`, `link_text`, `page_path` |
 
@@ -237,9 +273,10 @@ confirm both with the Board before public launch.
   (team vote 9-1), `sales@webmaker.bond` as the only public address, WhatsApp `+91 83035 11792`.
   The builder app moves to `app.webmaker.bond`.
 - **Lead form backend** - DECIDED 18 Dec 2026: SMTP-backed endpoint to `sales@webmaker.bond`, all
-  leads logged in one place. Implementation is a human action (SMTP credentials); until then the form
-  opens a prefilled email draft (QA-02). Formspree/EmailJS support is wired and documented; `CONFIG.formEndpoint`
-  and the EmailJS keys are empty.
+  leads logged in one place. Implemented in `api/contact.js` (ASH-69); still needed from the Board:
+  the SMTP host/user/password as Vercel environment variables. Until they are set the function
+  returns 503 and the form opens a prefilled email draft (QA-02). Formspree/EmailJS remain as
+  documented alternatives.
 - **WhatsApp number** - configured (`918303511792` in `script.js`); the floating button is live on content pages.
 - **GA4** - DECIDED 18 Dec 2026 (clean-ship plan): no analytics at launch; `CONFIG.ga4Id` stays empty
   until the domain serves our site, then the Board's Google account creates and verifies the property.

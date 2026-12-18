@@ -12,10 +12,11 @@
     // Leave empty to hide the WhatsApp button.
     whatsappNumber: '918303511792',
     // Lead form backend, in priority order:
-    // 1. formEndpoint - any JSON POST endpoint (Formspree, Resend, your own API).
+    // 1. formEndpoint - the SMTP-backed function in api/contact.js (default),
+    //    or any JSON POST endpoint (Formspree, Resend, your own API).
     // 2. EmailJS - used when formEndpoint is empty and all three keys below are set.
     // 3. Neither - the form opens a prefilled email draft instead.
-    formEndpoint: '', // e.g. 'https://formspree.io/f/xxxxxxx'
+    formEndpoint: '/api/contact',
     // EmailJS (https://www.emailjs.com) - no SDK needed, see README for setup.
     // Template variables sent: from_name, from_email, website, interest, message, consent,
     // plus phone, company, budget, ad_spend, whatsapp when the visitor fills them.
@@ -177,6 +178,14 @@
     a.href = mailtoDraft();
     a.textContent = 'Open it as an email instead';
     note.appendChild(a);
+    if (CONFIG.whatsappNumber) {
+      var wa = document.createElement('a');
+      wa.href = 'https://wa.me/' + CONFIG.whatsappNumber;
+      wa.target = '_blank';
+      wa.rel = 'noopener';
+      wa.textContent = ' or send it on WhatsApp';
+      note.appendChild(wa);
+    }
     note.appendChild(document.createTextNode(' (or write to ' + CONFIG.contactEmail + ').'));
   }
 
@@ -189,7 +198,7 @@
     return res;
   }
 
-  function sendFormspree(payload) {
+  function sendEndpoint(payload) {
     return fetch(CONFIG.formEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -235,7 +244,7 @@
         return;
       }
 
-      var backend = CONFIG.formEndpoint ? 'formspree' : (emailjsReady() ? 'emailjs' : '');
+      var backend = CONFIG.formEndpoint ? 'endpoint' : (emailjsReady() ? 'emailjs' : '');
       if (!backend) {
         showFallback('Your request is ready, but the form backend is not connected yet.');
         return;
@@ -258,7 +267,7 @@
       submit.disabled = true;
       note.textContent = 'Sending...';
 
-      var request = backend === 'formspree' ? sendFormspree(payload) : sendEmailjs(payload);
+      var request = backend === 'endpoint' ? sendEndpoint(payload) : sendEmailjs(payload);
       request.then(function () {
         note.textContent = 'Thanks, ' + payload.name + '! Your request is in - we reply within one business day.';
         track('form_submit', {
