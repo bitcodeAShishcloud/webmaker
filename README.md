@@ -233,20 +233,28 @@ confirm both with the Board before public launch.
 
 ## Known limitations / blockers (need Board input)
 
-- **Real domain and email** - the Board must confirm them; the site still uses
-  `webmaker.bond` / `sales@webmaker.bond` (updated).
-- **Lead form backend** - Formspree/EmailJS support is wired and documented, but
-  `CONFIG.formEndpoint` and the EmailJS keys are empty; the Board provides the real
-  endpoint or keys. Until then the form opens a prefilled email draft (QA-02).
+- **Real domain and email** - DECIDED 18 Dec 2026: `webmaker.bond` on the root domain
+  (team vote 9-1), `sales@webmaker.bond` as the only public address, WhatsApp `+91 83035 11792`.
+  The builder app moves to `app.webmaker.bond`.
+- **Lead form backend** - DECIDED 18 Dec 2026: SMTP-backed endpoint to `sales@webmaker.bond`, all
+  leads logged in one place. Implementation is a human action (SMTP credentials); until then the form
+  opens a prefilled email draft (QA-02). Formspree/EmailJS support is wired and documented; `CONFIG.formEndpoint`
+  and the EmailJS keys are empty.
 - **WhatsApp number** - configured (`918303511792` in `script.js`); the floating button is live on content pages.
-- **GA4** - `CONFIG.ga4Id` is empty, pending the Board's measurement ID; events
-  (`form_submit`, `whatsapp_click`, `audit_cta`) are wired and fire once it is set.
+- **GA4** - DECIDED 18 Dec 2026 (clean-ship plan): no analytics at launch; `CONFIG.ga4Id` stays empty
+  until the domain serves our site, then the Board's Google account creates and verifies the property.
+  Events (`form_submit`, `whatsapp_click`, `audit_cta`) are wired and fire once it is set.
 - **GA4 property and Search Console** - need the real domain and account access (QA-11).
-- **Legal wording** - privacy policy and terms are drafted and need CA/Board review before
-  launch (QA-03).
+- **Legal wording** - privacy policy and terms are drafted and need CA/Board review before launch
+  (QA-03). Interim constraint decided 18 Dec 2026: minimal form fields and no analytics cookies until
+  privacy/terms are signed off.
 - **Package prices** - "From" anchors are published (Starter INR 60,000; Growth INR 90,000 build
   + INR 45,000/mo retainer; Scale INR 2,50,000 onboarding + INR 1,50,000/mo retainer) per Board
   decision D6 (15 Dec 2026) and the D7 floors (16 Dec 2026). Delivery: Starter 4-6 weeks,
-  Growth build 6-8 weeks, Scale first phase 6-12 weeks. Retainer minimum is 1 month. Starter scope is 8-10 pages (Board, 15 Dec 2026). Audit credit is 50% against a build signed within 30 days. Discounts: CEO ≤5%, Board above. The hosting line is still an open Board decision (QA-09).
+  Growth build 6-8 weeks, Scale first phase 6-12 weeks. Retainer minimum is 1 month. Starter scope is 8-10 pages (Board, 15 Dec 2026). Audit credit is 50% against a build signed within 30 days. Discounts: CEO ≤5%, Board above. Hosting is a separate annual line item from INR 8,000/year, never bundled into a retainer
+  (QA-09 resolved 18 Dec 2026). GST: no GST is currently charged (ASH-32, 17 Dec 2026); 18% is a planning line only.
 - Case studies are illustrative teardowns; replace with real published teardowns as they land.
-- **Deployment** - the site is live on Vercel at webmaker.bond, but the live site can lag the repo; see "Release of record" above. No deploy happens without Board approval.
+- **Deployment** - DECIDED 18 Dec 2026: Vercel for prod + staging; the agency site serves on the root
+  domain `webmaker.bond` and the existing builder app moves to `app.webmaker.bond`. The live site can lag
+  the repo; see "Release of record" above. No deploy happens without Board approval; record the deployed
+  SHA on the launch ticket.
