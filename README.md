@@ -53,10 +53,10 @@ no third-party requests.
 - Core / Growth / Brand / Care service pillars, each with 3 bullet deliverables.
 - Starter / Growth / Scale packages aligned with the pack scope: Starter includes blog/CMS,
   WhatsApp enquiry, GA4 + Search Console, 30-day bug warranty, training and handover;
-  Growth states the monthly retainer (3-month minimum); Scale lists the dedicated owner,
+  Growth states the monthly retainer (1-month minimum); Scale lists the dedicated owner,
   quarterly roadmap and QBR. Revision limits: 2 design, 2 build, 1 content round.
 - Care plans (monthly hosting, maintenance, backups, monitoring, small content changes).
-- Paid D2C Store & Growth Audit (fixed price: INR 10,000; 5-day
+- Paid D2C Store & Growth Audit (fixed price: INR 10,000 + GST; 5-day
   turnaround; deliverable list; 50% credited against a build signed within 30 days).
 - Two clearly labelled *independent UX teardown* case studies - no false client claims;
   metrics marked [UNVERIFIED] until real teardowns are published.
@@ -244,8 +244,9 @@ confirm both with the Board before public launch.
 - **GA4 property and Search Console** - need the real domain and account access (QA-11).
 - **Legal wording** - privacy policy and terms are drafted and need CA/Board review before
   launch (QA-03).
-- **Package prices** - "From" anchors are published (Starter INR 55,000; Growth INR 90,000 build
-  + INR 40,000/mo; Scale INR 2,50,000 onboarding + INR 1,20,000/mo) per Board decision D6,
-  15 Dec 2026. Starter scope is 8-10 pages (Board, 15 Dec 2026). Audit credit is 50% against a build signed within 30 days. Discounts: CEO ≤5%, Board above. Final price floors and the hosting line are still open Board decisions (QA-09).
+- **Package prices** - "From" anchors are published (Starter INR 60,000; Growth INR 90,000 build
+  + INR 45,000/mo retainer; Scale INR 2,50,000 onboarding + INR 1,50,000/mo retainer) per Board
+  decision D6 (15 Dec 2026) and the D7 floors (16 Dec 2026). Delivery: Starter 4-6 weeks,
+  Growth build 6-8 weeks, Scale first phase 6-12 weeks. Retainer minimum is 1 month. Starter scope is 8-10 pages (Board, 15 Dec 2026). Audit credit is 50% against a build signed within 30 days. Discounts: CEO ≤5%, Board above. The hosting line is still an open Board decision (QA-09).
 - Case studies are illustrative teardowns; replace with real published teardowns as they land.
 - **Deployment** - the site is live on Vercel at webmaker.bond, but the live site can lag the repo; see "Release of record" above. No deploy happens without Board approval.
