@@ -6,14 +6,19 @@ A fast, responsive, dependency-free agency website MVP for Webmaker Digital Solu
 Built per ASH-9 / Paperclip project "Webmaker Agency Launch: Website, Portfolio & Sales Kit",
 aligned with Agency Foundation Pack v1.
 
-## Live preview (local)
+## Live site and local preview
+
+Production: https://webmaker.bond (Vercel, static hosting - no build step at deploy time).
 
     cd /data/workspace/webmaker-site
     python3 -m http.server 8792 --bind 127.0.0.1
     # open http://127.0.0.1:8792/
 
-No build step for the HTML/JS. CSS has one small build step:
-`python3 scripts/build-css.py` (minifies `styles.css` into `styles.min.css`).
+Asset build: `python3 scripts/fingerprint.py` minifies `styles.css`, writes the
+content-hashed files the pages use (`styles.<hash>.min.css`, `script.<hash>.js`,
+`assets/**/<name>.<hash>.<ext>`) and rewrites every reference. Run it after changing
+CSS, JS, fonts or images and commit the output. `scripts/build-css.py` still does
+the plain CSS minification on its own if that is all you need.
 
 ## File manifest
 
@@ -24,8 +29,11 @@ No build step for the HTML/JS. CSS has one small build step:
 | privacy.html | 6.1 KB | Privacy policy (DPDP Act 2023 + GDPR-aware), cookie/local storage disclosure |
 | terms.html | 5.3 KB | Terms of use: quotes, revisions, warranty, IP, liability, governing law |
 | styles.css | 16.0 KB | Source design system (CSS custom properties), mobile-first, breakpoints 700 / 860 / 960 px |
-| styles.min.css | 13.1 KB | Minified stylesheet served by the pages |
+| styles.min.css | 13.1 KB | Minified stylesheet produced by the build |
+| styles.&lt;hash&gt;.min.css | - | Content-hashed stylesheet the pages actually load (immutable cache) |
 | script.js | 12.6 KB | Nav toggle (ARIA), field-level form validation, Formspree/EmailJS sending, WhatsApp button, cookie consent + consent-gated GA4 with form_submit / whatsapp_click / audit_cta events |
+| script.&lt;hash&gt;.js | - | Content-hashed copy of `script.js` the pages actually load |
+| vercel.json | - | Security headers (CSP and friends), HSTS and cache policy |
 | robots.txt | 70 B | Allow-all + sitemap pointer |
 | sitemap.xml | 9 indexable URLs with `lastmod` (404 excluded) |
 | assets/favicon.svg | 0.5 KB | Scalable favicon |
@@ -34,6 +42,7 @@ No build step for the HTML/JS. CSS has one small build step:
 | assets/fonts/inter-var.woff2 | 38 KB | Self-hosted Inter (latin subset, variable) |
 | assets/fonts/outfit-var.woff2 | 25 KB | Self-hosted Outfit (latin subset, variable) |
 | scripts/build-css.py | - | Minifies styles.css |
+| scripts/fingerprint.py | - | Builds the hashed CSS/JS/font/image files and rewrites the pages |
 | scripts/dummy-form-endpoint.py | 1.8 KB | Local JSON endpoint for testing the lead forms (prints submissions) |
 
 Shipped page weight (HTML + CSS + JS + fonts): roughly 105 KB uncompressed, one page,
@@ -68,6 +77,48 @@ no third-party requests.
 - Brand link accessible name matches its visible text (axe `label-content-name-mismatch` fixed).
 - `type="button"` on the nav toggle; minified CSS.
 
+## Deployment, security headers and caching
+
+The site is live on Vercel at https://webmaker.bond. `vercel.json` is the single
+source of truth for response headers (before this, they existed only in the Vercel
+dashboard, where nobody could review or restore them).
+
+- **Security headers on every route:** `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`,
+  `Permissions-Policy: camera=(), microphone=(), geolocation=()`,
+  `X-Frame-Options: DENY`.
+- **HSTS:** `max-age=63072000; includeSubDomains`. All current and planned
+  subdomains (apex, `app.`) are served by Vercel, which always redirects HTTP to
+  HTTPS, so including subdomains is safe. `preload` is deliberately not set: it is
+  slow to undo and needs a Board decision.
+- **CSP:** `default-src 'self'; base-uri 'none'; object-src 'none';
+  frame-ancestors 'none'; form-action 'self' mailto:; style-src 'self'`.
+  `script-src` allows `'self'`, GA4 (`https://www.googletagmanager.com`) and the
+  SHA-256 hash of the one identical inline snippet per page
+  (`document.documentElement.classList.remove('no-js');`). JSON-LD blocks are data,
+  not executable scripts, and are not subject to `script-src`.
+  `connect-src` allows Formspree, EmailJS and GA4 once they are configured.
+  There is no `'unsafe-inline'`: the 14 former inline `style` attributes were
+  replaced with utility classes in `styles.css`.
+- **Access-Control-Allow-Origin:** Vercel's static default is `*`; `vercel.json`
+  overrides it with `https://webmaker.bond`. The site is same-origin, so nothing
+  needs cross-origin read access. The only wildcard CORS in the repo was in the
+  local test helper `scripts/dummy-form-endpoint.py`, now restricted to localhost
+  origins.
+- **Caching:** content-hashed CSS/JS/fonts/images are
+  `public, max-age=31536000, immutable`; HTML stays
+  `public, max-age=0, must-revalidate`. Unhashed sources remain in the repo for
+  editing but are never referenced by a page.
+
+**Release of record:** deploy only from a clean, tagged `main` commit and record
+the deployed SHA on the launch ticket. At the ASH-52 review (18 Dec 2026) the live
+site was serving `046fe82` while `main` was at `49b886d` - the live site lags the
+repo until the next deploy.
+
+After changing CSS, JS, fonts or images: run `python3 scripts/fingerprint.py`,
+commit the output, and check every page under the CSP (no
+`securitypolicyviolation` events, no console errors).
+
 ## Launch configuration (single place)
 
 Everything is configured in the `CONFIG` object at the top of `script.js`.
@@ -94,7 +145,9 @@ Form backend priority: `formEndpoint` (Formspree or any JSON endpoint) -> EmailJ
    the verification email.
 4. Paste the endpoint into `CONFIG.formEndpoint`.
 5. Optional hardening in the Formspree dashboard: restrict to the
-   `webmaker.bond` domain and enable spam filtering.
+   `webmaker.bond` domain, enable spam filtering, and set the destination
+   email to `sales@webmaker.bond`. Formspree also drops submissions whose
+   `_gotcha` honeypot field is filled.
 
 ### Option B - EmailJS
 
@@ -195,4 +248,4 @@ confirm both with the Board before public launch.
   + INR 40,000/mo; Scale INR 2,50,000 onboarding + INR 1,20,000/mo) per Board decision D6,
   15 Dec 2026. Starter scope is 8-10 pages (Board, 15 Dec 2026). Audit credit is 50% against a build signed within 30 days. Discounts: CEO ≤5%, Board above. Final price floors and the hosting line are still open Board decisions (QA-09).
 - Case studies are illustrative teardowns; replace with real published teardowns as they land.
-- Not deployed anywhere: deployment is a Board decision (no auto-shipping).
+- **Deployment** - the site is live on Vercel at webmaker.bond, but the live site can lag the repo; see "Release of record" above. No deploy happens without Board approval.

@@ -9,13 +9,21 @@ the form from a local server, then revert the config to ''. Every submission is
 printed as pretty JSON and answered with 200 {"ok": true}.
 """
 import json
+import re
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
+
+# Local-only test helper: it binds 127.0.0.1 and only echoes CORS for localhost
+# origins, so no wildcard Access-Control-Allow-Origin exists anywhere in the repo.
+LOCAL_ORIGIN = re.compile(r'^http://(?:127\.0\.0\.1|localhost)(?::\d+)?$')
 
 
 class Handler(BaseHTTPRequestHandler):
     def _cors(self):
-        self.send_header('Access-Control-Allow-Origin', '*')
+        origin = self.headers.get('Origin') or ''
+        if LOCAL_ORIGIN.match(origin):
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
         self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type, Accept')
 

@@ -3,28 +3,28 @@
 
 @font-face {
   font-family: 'Inter';
-  src: url('assets/fonts/inter-var.woff2') format('woff2');
+  src: url('assets/fonts/inter-var.42aa6fac.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Outfit';
-  src: url('assets/fonts/outfit-var.woff2') format('woff2');
+  src: url('assets/fonts/outfit-var.809dcdd6.woff2') format('woff2');
   font-weight: 500 800;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('assets/fonts/instrument-serif.woff2') format('woff2');
+  src: url('assets/fonts/instrument-serif.5eb09b5a.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('assets/fonts/instrument-serif-italic.woff2') format('woff2');
+  src: url('assets/fonts/instrument-serif-italic.5a51946d.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -664,6 +664,22 @@ a.accent:hover { color: var(--champagne-bright); }
 .check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .check-list li { position: relative; padding-left: 26px; font-size: .9375rem; }
 .check-list li::before { content: "\2713"; position: absolute; left: 0; color: var(--champagne); }
+
+/* ---------- Utilities ---------- */
+/* One-off spacing/axis helpers. These replace inline style attributes so the
+   Content-Security-Policy can keep style-src 'self' (no 'unsafe-inline'). */
+.m-0 { margin: 0; }
+.mt-0 { margin-top: 0; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.mt-24 { margin-top: 24px; }
+.mt-36 { margin-top: 36px; }
+.mb-0 { margin-bottom: 0; }
+.mb-8 { margin-bottom: 8px; }
+.mb-20 { margin-bottom: 20px; }
+.fs-13 { font-size: 1.3rem; }
+.center-x { justify-content: center; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
