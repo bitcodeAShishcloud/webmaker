@@ -294,4 +294,4 @@ confirm both with the Board before public launch.
 - **Deployment** - DECIDED 18 Dec 2026: Vercel for prod + staging; the agency site serves on the root
   domain `webmaker.bond` and the existing builder app moves to `app.webmaker.bond`. The live site can lag
   the repo; see "Release of record" above. No deploy happens without Board approval; record the deployed
-  SHA on the launch ticket.
+  SHA on the launch ticket . 
