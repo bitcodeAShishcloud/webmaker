@@ -1,25 +1,22 @@
 'use strict';
 
 /**
- * POST /api/contact - SMTP-backed lead-capture endpoint for the Webmaker site.
+ * POST /api/contact - SMTP lead-capture endpoint for the Webmaker site.
  *
- * Deployed as a Vercel Node function. The form posts JSON here and the lead is
- * delivered to the company mailbox (CONTACT_TO, default sales@webmaker.bond).
- * The static mailto fallback and the WhatsApp button stay as the no-JS and
- * failure paths.
+ * Deployed as a Vercel Node function. When enabled as CONFIG.formEndpoint, the
+ * form posts JSON here and the lead is delivered over SMTP to the company
+ * mailbox (CONTACT_TO, default sales@webmaker.bond). By default the site's HTML
+ * forms submit directly to Web3Forms (https://api.web3forms.com/submit).
  *
  * Required environment variables (Vercel -> Project -> Settings -> Environment):
  *   SMTP_HOST    SMTP server hostname
  *   SMTP_PORT    465 (implicit TLS) or 587 (STARTTLS); default 587
  *   SMTP_USER    mailbox login, normally sales@webmaker.bond
  *   SMTP_PASS    mailbox password / app password (Secret, never committed)
- * Optional:
- *   SMTP_SECURE   'true'/'false'; defaults to true when SMTP_PORT is 465
- *   CONTACT_TO    recipient; default sales@webmaker.bond
- *   CONTACT_FROM  envelope From; default SMTP_USER
+ *   SMTP_SECURE  'true'/'false'; defaults to true when SMTP_PORT is 465
+ *   CONTACT_TO   recipient; default sales@webmaker.bond
+ *   CONTACT_FROM envelope From; default SMTP_USER
  */
-
-const nodemailer = require('nodemailer');
 
 const MAX_BODY_BYTES = 16 * 1024;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -179,6 +176,27 @@ function buildMessage(lead) {
   };
 }
 
+async function sendSmtp(smtp, lead, mail) {
+  const nodemailer = require('nodemailer');
+  const transport = nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: smtp.auth,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000
+  });
+  await transport.sendMail({
+    from: cleanLine(process.env.CONTACT_FROM, 160) || smtp.auth.user,
+    to: cleanLine(process.env.CONTACT_TO, 160) || DEFAULT_TO,
+    replyTo: lead.email,
+    subject: mail.subject,
+    text: mail.text,
+    html: mail.html
+  });
+}
+
 async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
@@ -215,7 +233,7 @@ async function handler(req, res) {
   }
 
   // Honeypot: answer 200 so bots do not learn, but send nothing.
-  if (cleanLine(data.company_url, 200)) {
+  if (cleanLine(data.company_url, 200) || data.botcheck === true || cleanLine(String(data.botcheck || ''), 200)) {
     json(res, 200, { ok: true });
     return;
   }
@@ -233,22 +251,8 @@ async function handler(req, res) {
   }
 
   const mail = buildMessage(lead);
-  const transporter = nodemailer.createTransport({
-    ...smtp,
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000
-  });
-
   try {
-    await transporter.sendMail({
-      from: process.env.CONTACT_FROM || process.env.SMTP_USER,
-      to: process.env.CONTACT_TO || DEFAULT_TO,
-      replyTo: lead.email,
-      subject: mail.subject,
-      text: mail.text,
-      html: mail.html
-    });
+    await sendSmtp(smtp, lead, mail);
   } catch (err) {
     // Log the SMTP code only - never credentials or the full lead.
     console.error('contact: SMTP send failed', (err && (err.code || err.command)) || 'unknown');

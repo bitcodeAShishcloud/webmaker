@@ -12,10 +12,12 @@
     // Leave empty to hide the WhatsApp button.
     whatsappNumber: '918303511792',
     // Lead form backend, in priority order:
-    // 1. formEndpoint - the SMTP-backed function in api/contact.js (default),
+    // 1. Web3Forms - used automatically when the HTML form action points to
+    //    https://api.web3forms.com/submit and contains a hidden access_key input.
+    // 2. formEndpoint - the SMTP-backed function in api/contact.js,
     //    or any JSON POST endpoint (Formspree, Resend, your own API).
-    // 2. EmailJS - used when formEndpoint is empty and all three keys below are set.
-    // 3. Neither - the form opens a prefilled email draft instead.
+    // 3. EmailJS - used when neither Web3Forms nor formEndpoint is active and all three keys below are set.
+    // 4. None - the form opens a prefilled email draft instead.
     formEndpoint: '/api/contact',
     // EmailJS (https://www.emailjs.com) - no SDK needed, see README for setup.
     // Template variables sent: from_name, from_email, website, interest, message, consent,
@@ -189,6 +191,23 @@
     note.appendChild(document.createTextNode(' (or write to ' + CONFIG.contactEmail + ').'));
   }
 
+  function web3formsConfig() {
+    if (!form) return null;
+    var action = (form.getAttribute('action') || '').trim();
+    if (!/^https:\/\/api\.web3forms\.com\/submit(?:$|\?)/i.test(action)) return null;
+    var keyInput = form.elements.access_key;
+    var accessKey = keyInput && typeof keyInput.value === 'string' ? keyInput.value.trim() : '';
+    if (!accessKey) return null;
+    var subjectInput = form.elements.subject;
+    var fromNameInput = form.elements.from_name;
+    return {
+      endpoint: action,
+      accessKey: accessKey,
+      subject: subjectInput && typeof subjectInput.value === 'string' ? subjectInput.value.trim() : '',
+      fromName: fromNameInput && typeof fromNameInput.value === 'string' ? fromNameInput.value.trim() : 'Webmaker Digital Solutions'
+    };
+  }
+
   function emailjsReady() {
     return !!(CONFIG.emailjsServiceId && CONFIG.emailjsTemplateId && CONFIG.emailjsPublicKey);
   }
@@ -196,6 +215,35 @@
   function checkResponse(res) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res;
+  }
+
+  function sendWeb3Forms(cfg, payload) {
+    var formData = new FormData();
+    formData.append('access_key', cfg.accessKey);
+    formData.append('subject', (cfg.subject || 'New website enquiry') + ': ' + payload.interest);
+    formData.append('from_name', cfg.fromName);
+    formData.append('replyto', payload.email);
+    formData.append('name', payload.name);
+    formData.append('email', payload.email);
+    if (payload.website) formData.append('website', payload.website);
+    if (payload.interest) formData.append('interest', payload.interest);
+    if (payload.message) formData.append('message', payload.message);
+    formData.append('consent', payload.consent ? 'yes' : 'no');
+    ['phone', 'company', 'budget', 'ad_spend', 'whatsapp'].forEach(function (f) {
+      if (payload[f]) formData.append(f, payload[f]);
+    });
+    return fetch(cfg.endpoint, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: formData
+    }).then(checkResponse).then(function (res) {
+      return res.json().then(function (data) {
+        if (!data || data.success !== true) {
+          throw new Error((data && data.message) || 'Web3Forms submission failed');
+        }
+        return data;
+      });
+    });
   }
 
   function sendEndpoint(payload) {
@@ -232,19 +280,23 @@
   }
 
   if (form && note) {
+    form.noValidate = true;
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       note.textContent = '';
 
-      // Honeypot: bots fill the hidden field.
+      // Honeypot: bots fill the hidden field or tick botcheck.
       if (form.elements.company_url && form.elements.company_url.value) return;
+      if (form.elements.botcheck && form.elements.botcheck.checked) return;
 
       if (!validate()) {
         note.textContent = 'Please check the highlighted fields.';
         return;
       }
 
-      var backend = CONFIG.formEndpoint ? 'endpoint' : (emailjsReady() ? 'emailjs' : '');
+      var w3f = web3formsConfig();
+      var backend = w3f ? 'web3forms' : (CONFIG.formEndpoint ? 'endpoint' : (emailjsReady() ? 'emailjs' : ''));
       if (!backend) {
         showFallback('Your request is ready, but the form backend is not connected yet.');
         return;
@@ -264,10 +316,12 @@
         if (value) payload[f] = value;
       });
 
-      submit.disabled = true;
+      if (submit) submit.disabled = true;
       note.textContent = 'Sending...';
 
-      var request = backend === 'endpoint' ? sendEndpoint(payload) : sendEmailjs(payload);
+      var request = backend === 'web3forms'
+        ? sendWeb3Forms(w3f, payload)
+        : (backend === 'endpoint' ? sendEndpoint(payload) : sendEmailjs(payload));
       request.then(function () {
         note.textContent = 'Thanks, ' + payload.name + '! Your request is in - we reply within one business day.';
         track('form_submit', {
@@ -281,7 +335,7 @@
       }).catch(function () {
         showFallback('We could not send the form just now.');
       }).then(function () {
-        submit.disabled = false;
+        if (submit) submit.disabled = false;
       });
     });
 

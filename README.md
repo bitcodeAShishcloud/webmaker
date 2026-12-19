@@ -92,12 +92,12 @@ dashboard, where nobody could review or restore them).
   HTTPS, so including subdomains is safe. `preload` is deliberately not set: it is
   slow to undo and needs a Board decision.
 - **CSP:** `default-src 'self'; base-uri 'none'; object-src 'none';
-  frame-ancestors 'none'; form-action 'self' mailto:; style-src 'self'`.
+  frame-ancestors 'none'; form-action 'self' mailto: https://api.web3forms.com; style-src 'self'`.
   `script-src` allows `'self'`, GA4 (`https://www.googletagmanager.com`) and the
   SHA-256 hash of the one identical inline snippet per page
   (`document.documentElement.classList.remove('no-js');`). JSON-LD blocks are data,
   not executable scripts, and are not subject to `script-src`.
-  `connect-src` allows the same-origin `/api/contact` function, Formspree, EmailJS and GA4 once they are configured.
+  `connect-src` allows Web3Forms (`https://api.web3forms.com`), the same-origin `/api/contact` function, Formspree, EmailJS and GA4 once they are configured.
   There is no `'unsafe-inline'`: the 14 former inline `style` attributes were
   replaced with utility classes in `styles.css`.
 - **Access-Control-Allow-Origin:** Vercel's static default is `*`; `vercel.json`
@@ -132,10 +132,22 @@ No IDs are committed to the repo - the Board supplies the real values at launch.
 | `emailjsServiceId` / `emailjsTemplateId` / `emailjsPublicKey` | see below | Sends the form through EmailJS when `formEndpoint` is empty |
 | `ga4Id` | `G-XXXXXXXXXX` | Loads GA4 only after cookie consent |
 
-Form backend priority: `formEndpoint` (the SMTP function, Formspree or any JSON
-endpoint) -> EmailJS (if all three keys are set) -> prefilled email draft.
+Form backend priority: Web3Forms (`<form action="https://api.web3forms.com/submit" method="POST">` + hidden `access_key`, active by default) -> `formEndpoint` (the SMTP function, Formspree or any JSON endpoint) -> EmailJS (if all three keys are set) -> prefilled email draft.
 
-### Option A - SMTP endpoint (default, api/contact.js)
+### Option A - Web3Forms (default, direct HTML + AJAX)
+
+All three forms (`index.html`, `contact.html`, `audit.html`) post directly to
+`https://api.web3forms.com/submit` with a hidden `access_key` input and Web3Forms'
+`botcheck` honeypot. With JavaScript enabled, `script.js` validates fields inline
+and submits via `fetch` (`Accept: application/json`, `FormData`) with dynamic
+`subject` and `replyto`, falling back to a prefilled email draft + WhatsApp link
+on error. Without JavaScript, the browser performs a standard HTML `POST` directly
+to Web3Forms.
+
+In the Web3Forms dashboard, enable **Domain Whitelist** and add `webmaker.bond`
+(and `www.webmaker.bond` if used). `.env` / `.env.txt` stay ignored by Git.
+
+### Option B - SMTP endpoint (alternative, api/contact.js)
 
 The Vercel function `api/contact.js` validates the form, drops honeypot and
 rate-limited submissions, and sends the lead to the company mailbox over SMTP.
@@ -152,12 +164,10 @@ the repo):
 | `CONTACT_TO` | no | `sales@webmaker.bond` | Where leads are delivered |
 | `CONTACT_FROM` | no | `sales@webmaker.bond` | Envelope From; defaults to `SMTP_USER` |
 
-`CONFIG.formEndpoint` stays `/api/contact`. If the function is not configured
-(or SMTP fails) the form falls back to a prefilled email draft plus the WhatsApp
-button, so no lead is lost. `npm run test:contact` runs the function against an
-in-process SMTP server - no credentials or network needed.
+`npm run test:contact` runs the function against an in-process SMTP server - no
+credentials or network needed.
 
-### Option B - Formspree (alternative)
+### Option C - Formspree (alternative)
 
 1. Create an account at https://formspree.io and click **New form**; name it
    "Webmaker website".
@@ -172,7 +182,7 @@ in-process SMTP server - no credentials or network needed.
    email to `sales@webmaker.bond`. Formspree also drops submissions whose
    `_gotcha` honeypot field is filled.
 
-### Option C - EmailJS (alternative)
+### Option D - EmailJS (alternative)
 
 1. Create an account at https://www.emailjs.com.
 2. **Email Services -> Add New Service**: connect the mailbox (Gmail/Outlook or
@@ -231,7 +241,7 @@ Events sent (only when GA4 is active):
 
 | Event | Fires when | Parameters |
 |-------|------------|------------|
-| `form_submit` | The form was accepted by the backend | `form_id`, `form_name`, `send_method` (`endpoint`/`emailjs`), `interest` |
+| `form_submit` | The form was accepted by the backend | `form_id`, `form_name`, `send_method` (`web3forms`/`endpoint`/`emailjs`), `interest` |
 | `whatsapp_click` | Any `wa.me` link was clicked | `link_url`, `page_path` |
 | `audit_cta` | Any link to `audit.html` was clicked | `link_url`, `link_text`, `page_path` |
 

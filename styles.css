@@ -270,7 +270,7 @@ a.accent:hover { color: var(--champagne-bright); }
 }
 .panel-rule { height: 1px; background: var(--line); margin: 16px 0; }
 .panel-figure {
-  position: relative; aspect-ratio: 4 / 5; max-height: 280px; margin: 0 auto;
+  position: relative; width: 100%; max-width: 320px; aspect-ratio: 1196 / 1280; margin: 0 auto;
   border: 1px solid var(--line); background:
     linear-gradient(145deg, rgba(255, 255, 255, .04), transparent 60%),
     var(--obsidian-900);
@@ -285,8 +285,8 @@ a.accent:hover { color: var(--champagne-bright); }
   background: var(--line-metal); transform: rotate(-18deg);
 }
 .panel-logo {
-  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover;
-  filter: brightness(1.02);
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 12px;
+  object-fit: contain; filter: brightness(1.02);
 }
 .case-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 24px;
