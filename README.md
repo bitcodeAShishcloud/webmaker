@@ -295,3 +295,6 @@ confirm both with the Board before public launch.
   domain `webmaker.bond` and the existing builder app moves to `app.webmaker.bond`. The live site can lag
   the repo; see "Release of record" above. No deploy happens without Board approval; record the deployed
   SHA on the launch ticket.
+---
+
+* Dec 19: round logo favicon + hero logo image + SEO schema refresh.
