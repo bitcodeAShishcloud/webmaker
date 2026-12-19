@@ -31,13 +31,13 @@
       ]
     },
     {
-      "source": "/styles.*.min.css",
+      "source": "/styles\\.:hash.min.css",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {
-      "source": "/script.*.js",
+      "source": "/script\\.:hash.js",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
