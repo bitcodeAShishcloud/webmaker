@@ -284,6 +284,10 @@ a.accent:hover { color: var(--champagne-bright); }
   position: absolute; left: -10%; right: -10%; top: 50%; height: 1px;
   background: var(--line-metal); transform: rotate(-18deg);
 }
+.panel-logo {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(1.02);
+}
 .panel-num {
   font-family: var(--font-display); font-style: normal; font-weight: 500; letter-spacing: -.02em; font-size: 3.5rem;
   color: var(--champagne-soft); line-height: 1; position: relative; z-index: 1;
