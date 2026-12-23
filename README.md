@@ -38,7 +38,8 @@ the plain CSS minification on its own if that is all you need.
 | sitemap.xml | 9 indexable URLs with `lastmod` (404 excluded) |
 | assets/favicon.svg | 0.5 KB | Scalable favicon |
 | assets/img/apple-touch-icon.png | 23 KB | 180x180 touch icon |
-| assets/img/og-image.png | 118 KB | 1200x630 OpenGraph / Twitter card image |
+| assets/img/og-image.png | 119 KB | 1200x630 OpenGraph / WhatsApp PNG card image (`og:image`) |
+| assets/img/og-image.webp | 21 KB | 1200x630 Twitter card WebP image (`twitter:image`) |
 | assets/fonts/inter-var.woff2 | 38 KB | Self-hosted Inter (latin subset, variable) |
 | assets/fonts/outfit-var.woff2 | 25 KB | Self-hosted Outfit (latin subset, variable) |
 | scripts/build-css.py | - | Minifies styles.css |
